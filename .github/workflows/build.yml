@@ -23,6 +23,17 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Make launcher icons from logo
+        run: |
+          base64 -d app/launcher_icon.b64 > icon.png
+          for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
+            set -- $d
+            dir="app/src/main/res/mipmap-$1"
+            mkdir -p "$dir"
+            convert icon.png -resize ${2}x${2} "$dir/ic_launcher.png"
+            cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
+          done
+
       - name: Build APK
         run: gradle assembleDebug --no-daemon
 
